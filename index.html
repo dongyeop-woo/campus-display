@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>동양미래대학교 홍보물 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font (Tailwind default) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f6; /* 부드러운 배경색 */
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border 0.3s;
+            border-radius: 1.5rem; /* 더 둥근 모서리 */
+            cursor: pointer; /* 클릭 가능한 요소임을 표시 */
+            border: 1px solid #e5e7eb; /* 기본 경계선 추가 */
+        }
+        .card:hover {
+            transform: translateY(-5px); /* 더 드라마틱한 리프트 */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+            border-color: #6366f1; /* 호버 시 강조색 */
+        }
+        .status-tag {
+            font-weight: 800;
+            padding: 0.5rem 1.2rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            letter-spacing: 0.025em; /* 자간 추가 */
+        }
+        /* 키오스크 환경을 위한 최소한의 폰트 크기 보장 */
+        @media (min-width: 1024px) {
+            .kiosk-h1 { font-size: 4rem; }
+            .kiosk-h2 { font-size: 2.75rem; }
+            .kiosk-h3 { font-size: 2rem; }
+            .modal-content { max-width: 720px; } /* 모달 크기 확대 */
+        }
+    </style>
+</head>
+<body class="p-8 lg:p-16">
+
+    <header class="mb-16 text-center">
+        <!-- 학교 이름 및 로고 강조 (DMU 사용) -->
+        <h1 class="kiosk-h1 text-6xl font-extrabold text-gray-900 tracking-tighter">
+            <span class="text-indigo-600">DMU</span> 동양미래대학교
+        </h1>
+        <p class="text-3xl font-light text-gray-600 mt-4 flex justify-center items-center">
+            <!-- 캘린더 아이콘 -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="current-date"></span>
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        
+        <!-- 오늘 진행하는 행사 (Events Happening Today) -->
+        <section class="mb-16 bg-white p-8 rounded-3xl shadow-lg">
+            <h2 class="kiosk-h2 text-4xl font-bold text-indigo-700 mb-8 flex items-center border-b-4 border-indigo-200 pb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mr-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                오늘의 주요 행사 <span class="text-lg font-normal ml-3 text-gray-500">| 클릭하여 상세정보 확인</span>
+            </h2>
+            <div id="today-events-container" class="grid gap-10 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <!-- Event cards will be inserted here by JS -->
+                <p class="text-gray-500 text-2xl col-span-full py-8 text-center" id="no-today-events" style="display: none;">🎉 오늘은 특별한 행사가 없습니다.</p>
+            </div>
+        </section>
+
+        <!-- 공지/모집 (Notices/Recruitment) -->
+        <section class="mb-16">
+            <h2 class="kiosk-h2 text-4xl font-bold text-gray-800 mb-8 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 mr-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                전체 공지 및 모집 현황
+            </h2>
+
+            <div class="grid gap-10 lg:grid-cols-3">
+                <!-- 마감이 얼마 남지 않은 공지 (Due Soon) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-lg">
+                    <h3 class="kiosk-h3 text-2xl font-extrabold text-orange-600 mb-6 border-b-2 pb-3 border-orange-200">
+                        🚨 마감 임박 공지 (D-3 이내)
+                    </h3>
+                    <div id="due-soon-notices-container" class="space-y-8">
+                        <!-- Due Soon notices will be inserted here -->
+                        <p class="text-gray-500 text-xl text-center" id="no-due-soon-notices" style="display: none;">마감이 임박한 공지가 없습니다. 안심하세요!</p>
+                    </div>
+                </div>
+
+                <!-- 마감된 공지 (Expired) -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-lg">
+                    <h3 class="kiosk-h3 text-2xl font-extrabold text-red-700 mb-6 border-b-2 pb-3 border-red-200">
+                        ❌ 마감된 공지
+                    </h3>
+                    <div id="expired-notices-container" class="space-y-8">
+                        <!-- Expired notices will be inserted here -->
+                        <p class="text-gray-500 text-xl text-center" id="no-expired-notices" style="display: none;">마감된 공지가 없습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 상세 정보 모달 (Modal) -->
+    <div id="event-modal" class="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center p-4 z-50 hidden">
+        <div class="modal-content bg-white rounded-3xl p-10 w-full max-w-xl transform transition-all duration-300 opacity-0 scale-95" id="modal-content-container">
+            <div class="flex justify-between items-start mb-8">
+                <h3 id="modal-title" class="kiosk-h3 text-3xl font-extrabold text-indigo-800 leading-tight"></h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition duration-150 p-4 -mt-3 -mr-3 rounded-full hover:bg-gray-100 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-6 text-gray-700">
+                <!-- 이미지 섹션 (위치 지도 이미지로 사용) -->
+                <img id="modal-image" class="w-full h-auto rounded-xl mb-4 shadow-md object-cover border-4 border-indigo-100" src="" alt="행사 위치 지도 이미지" onerror="this.style.display='none';">
+                
+                <div class="flex items-center text-2xl font-semibold p-4 bg-indigo-50 rounded-lg">
+                    <!-- 장소 아이콘 -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-3 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <p id="modal-location">장소: </p>
+                </div>
+                
+                <div class="border-t-2 border-gray-100 pt-6">
+                    <p class="text-2xl font-bold mb-3 text-gray-900">상세 설명</p>
+                    <p id="modal-description" class="text-xl leading-relaxed text-gray-700 whitespace-pre-wrap"></p>
+                </div>
+            </div>
+
+            <button onclick="closeModal()" class="mt-10 w-full py-4 bg-indigo-600 text-white text-xl font-extrabold rounded-xl hover:bg-indigo-700 transition duration-200 shadow-xl">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 전역 이벤트 데이터 저장소 (상세 설명을 위해 필요)
+        let globalEvents = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // 오늘 날짜를 YYYY-MM-DD 형식으로 설정
+            const TODAY = new Date();
+            const TODAY_ISO = TODAY.toISOString().split('T')[0];
+            
+            // 오늘 날짜 표시
+            document.getElementById('current-date').textContent = TODAY.toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+
+            // 임의의 데이터 생성
+            const DUE_SOON_DAYS = 3;
+
+            // 1. D-3 Deadline (Due Soon)을 위한 동적 날짜 설정 (오늘부터 3일 뒤)
+            const DUE_SOON_DEADLINE = new Date();
+            DUE_SOON_DEADLINE.setDate(TODAY.getDate() + DUE_SOON_DAYS);
+            const DUE_SOON_ISO = DUE_SOON_DEADLINE.toISOString().split('T')[0];
+
+            // 2. Yesterday's Deadline (Expired)을 위한 동적 날짜 설정 (어제)
+            const EXPIRED_DEADLINE = new Date();
+            EXPIRED_DEADLINE.setDate(TODAY.getDate() - 1);
+            const EXPIRED_ISO = EXPIRED_DEADLINE.toISOString().split('T')[0];
+
+            // 3. Far Future Deadline (Due Soon/Expired 외)을 위한 동적 날짜 설정 (오늘부터 15일 뒤)
+            const FAR_FUTURE_DEADLINE = new Date();
+            FAR_FUTURE_DEADLINE.setDate(TODAY.getDate() + 15);
+            const FAR_FUTURE_ISO = FAR_FUTURE_DEADLINE.toISOString().split('T')[0];
+
+
+            // 모든 섹션에 데이터가 표시되도록 구성된 더미 데이터 (행사에 지도 이미지 URL 추가)
+            const events = [
+                // 오늘 행사 (Today Events) (index 0)
+                { id: 1, title: "AI/ML 특별 강연: 미래 기술 동향", location: "공학관 301호", date: TODAY_ISO, category: "특강", 
+                  description: "4차 산업혁명의 핵심인 AI와 Machine Learning의 최신 트렌드를 국내 최고 전문가에게 직접 듣는 기회입니다.\n모든 학과 학생 및 교직원 참석 가능하며, 선착순 50명에게 기념품을 증정합니다.", 
+                  // 지도 이미지 플레이스홀더: 한글 대신 영어 사용 (Korean characters are broken in placehold.co text)
+                  imageUrl: "https://placehold.co/600x400/1e3a8a/ffffff?text=ENG+BLDG+301%20MAP%20%7C%20DMU" },
+                // 오늘 행사 (index 1)
+                { id: 2, title: "총학생회 축구 대회 결승", location: "운동장 본경기장", date: TODAY_ISO, category: "스포츠",
+                  description: "각 학과를 대표하는 선수들의 뜨거운 결승전! 우승팀을 응원하고 상품을 받아가세요.\n*우천 시 체육관으로 장소 변경됩니다. 오후 3시 킥오프.",
+                  // 지도 이미지 플레이스홀더: 운동장 강조
+                  imageUrl: "https://placehold.co/600x400/059669/ffffff?text=STADIUM%20MAP%20%7C%20DMU" },
+                // 오늘 행사 (index 2)
+                { id: 3, title: "대학원 입학 설명회", location: "대강당", date: TODAY_ISO, category: "설명회",
+                  description: "2026학년도 대학원 입학 전형 및 장학 제도에 대한 상세 설명회입니다. 대학원 진학에 관심 있는 학부생은 반드시 참석하여 상담 받으시길 바랍니다.\n사전 예약 시 커피 쿠폰 증정.",
+                  // 지도 이미지 플레이스홀더: 대강당 강조
+                  imageUrl: "https://placehold.co/600x400/8B5CF6/ffffff?text=AUDITORIUM%20MAP%20%7C%20DMU" },
+                // 오늘이 아닌 행사 (필터링 확인용)
+                { id: 4, title: "환경 동아리 플로깅 봉사", location: "캠퍼스 주변", date: FAR_FUTURE_ISO, category: "봉사",
+                  description: "깨끗한 캠퍼스를 만들기 위한 봉사 활동입니다. 참가자에게는 봉사 시간이 4시간 인정됩니다. 장갑 및 쓰레기 봉투는 현장에서 제공됩니다.",
+                  // 지도 이미지 플레이스홀더: 캠퍼스 주변 강조
+                  imageUrl: "https://placehold.co/600x400/06B6D4/ffffff?text=CAMPUS%20AREA%20MAP%20%7C%20DMU" },
+            ];
+
+            // 상세 설명을 위해 전역 변수에 저장
+            globalEvents = events;
+
+            const notices = [
+                // 마감 임박 공지 (Due Soon)
+                { title: "글로벌 교환 학생 프로그램 모집", location: "국제교류팀 사무실", deadline: DUE_SOON_ISO, category: "모집" },
+                { title: "2026학년도 수강신청 가이드 안내", location: "온라인 공지", deadline: DUE_SOON_ISO, category: "학사" },
+                
+                // 마감된 공지 (Expired)
+                { title: "기숙사 추가 모집 신청", location: "학생지원센터", deadline: EXPIRED_ISO, category: "모집" },
+                { title: "학술제 논문 제출 마감", location: "교무팀", deadline: EXPIRED_ISO, category: "학술" },
+                
+                // 여유로운 마감 (필터링 확인용)
+                { title: "제1회 창업 아이디어 공모전", location: "창업지원센터", deadline: FAR_FUTURE_ISO, category: "공모전" },
+            ];
+
+            // 헬퍼 함수: ID를 통해 요소를 안전하게 찾고 스타일을 적용합니다.
+            function setDisplay(id, displayValue) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = displayValue;
+                }
+            }
+
+            /**
+             * 행사를 표시하는 카드 HTML을 생성합니다. (클릭 이벤트 추가 및 시각 요소 강조)
+             * @param {Object} item - 행사 객체
+             * @returns {string} HTML 문자열
+             */
+            function createEventCard(item) {
+                // 클릭 시 openModal 함수를 호출하고 해당 이벤트 ID를 전달합니다.
+                return `
+                    <div class="card bg-white p-6 lg:p-8 rounded-3xl" onclick="openModal(${item.id})">
+                        <span class="status-tag bg-indigo-100 text-indigo-700 mb-4 inline-block shadow-sm">${item.category}</span>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">${item.title}</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center text-lg text-gray-700 font-semibold">
+                                <!-- 장소/지도 아이콘 -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <p class="truncate">${item.location}</p>
+                            </div>
+                            <div class="flex items-center text-lg text-gray-700 font-semibold bg-gray-100 p-2 rounded-lg">
+                                <!-- 시간/시계 아이콘 -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <p>오늘 (Now)</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            /**
+             * 공지/모집 항목의 HTML을 생성합니다. (마감일 강조)
+             * @param {Object} item - 공지 객체
+             * @param {boolean} isExpired - 마감 여부
+             * @returns {string} HTML 문자열
+             */
+            function createNoticeItem(item, isExpired) {
+                const deadlineDate = new Date(item.deadline);
+                const timeDiff = deadlineDate.getTime() - TODAY.getTime();
+                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+                
+                let tagClass = '';
+                let tagText = '';
+                let deadlineColor = '';
+
+                if (isExpired) {
+                    tagClass = 'bg-red-200 text-red-800';
+                    tagText = '마감됨';
+                    deadlineColor = 'text-red-500';
+                } else if (daysDiff <= DUE_SOON_DAYS) {
+                    tagClass = 'bg-orange-200 text-orange-800 animate-pulse'; /* 마감 임박 강조 */
+                    tagText = `D-${daysDiff}`;
+                    deadlineColor = 'text-orange-600 font-extrabold';
+                } else {
+                    tagClass = 'bg-green-200 text-green-800';
+                    tagText = '진행 중';
+                    deadlineColor = 'text-green-600';
+                }
+
+                return `
+                    <div class="card bg-gray-50 p-6 rounded-2xl ${isExpired ? 'opacity-50 border-gray-300' : 'border-indigo-100'}" style="cursor: default;">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="text-xl font-medium ${isExpired ? 'text-gray-500 line-through' : 'text-gray-800'}">${item.title}</h4>
+                            <span class="status-tag ${tagClass} flex-shrink-0 ml-4 shadow-sm">${tagText}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-lg mt-3 text-gray-500">
+                            <p class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                </svg>
+                                ${item.location}
+                            </p>
+                            <p class="font-bold">마감일: <span class="${deadlineColor}">${item.deadline}</span></p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 1. 오늘 진행하는 행사 표시
+            const todayEvents = events.filter(e => e.date === TODAY_ISO);
+            const eventContainer = document.getElementById('today-events-container');
+
+            if (todayEvents.length > 0) {
+                eventContainer.innerHTML = todayEvents.map(createEventCard).join('');
+                setDisplay('no-today-events', 'none'); // 안전하게 스타일 적용
+            } else {
+                setDisplay('no-today-events', 'block'); // 안전하게 스타일 적용
+            }
+
+            // 2. 마감 임박 / 마감된 공지 분류 및 표시
+            const dueSoonNotices = [];
+            const expiredNotices = [];
+
+            notices.forEach(notice => {
+                const deadlineDate = new Date(notice.deadline);
+                
+                if (deadlineDate < TODAY) {
+                    expiredNotices.push(notice);
+                } else if (deadlineDate <= DUE_SOON_DEADLINE) {
+                    dueSoonNotices.push(notice);
+                }
+                // 그 외 공지는 표시하지 않음 (요구사항 외)
+            });
+
+            // 마감 임박 공지 표시
+            const dueSoonContainer = document.getElementById('due-soon-notices-container');
+            if (dueSoonNotices.length > 0) {
+                dueSoonContainer.innerHTML = dueSoonNotices.map(n => createNoticeItem(n, false)).join('');
+                setDisplay('no-due-soon-notices', 'none'); // 안전하게 스타일 적용
+            } else {
+                setDisplay('no-due-soon-notices', 'block'); // 안전하게 스타일 적용
+            }
+
+            // 마감된 공지 표시
+            const expiredContainer = document.getElementById('expired-notices-container');
+            if (expiredNotices.length > 0) {
+                expiredContainer.innerHTML = expiredNotices.map(n => createNoticeItem(n, true)).join('');
+                setDisplay('no-expired-notices', 'none'); // 안전하게 스타일 적용
+            } else {
+                setDisplay('no-expired-notices', 'block'); // 안전하게 스타일 적용
+            }
+        });
+
+
+        /**
+         * 모달을 열고 이벤트 상세 정보를 표시합니다.
+         * @param {number} eventId - 클릭된 행사의 ID
+         */
+        function openModal(eventId) {
+            const event = globalEvents.find(e => e.id === eventId);
+            const modal = document.getElementById('event-modal');
+            const content = document.getElementById('modal-content-container');
+            const imageElement = document.getElementById('modal-image');
+
+            if (!event) return;
+
+            // 모달 내용 업데이트
+            document.getElementById('modal-title').textContent = event.title;
+            document.getElementById('modal-location').textContent = `장소: ${event.location}`;
+            document.getElementById('modal-description').textContent = event.description;
+            
+            // 이미지 업데이트 및 표시 (위치 지도 이미지)
+            if (imageElement && event.imageUrl) {
+                imageElement.src = event.imageUrl;
+                imageElement.alt = event.title + " 위치 지도";
+                imageElement.style.display = 'block'; // 이미지가 있을 경우 표시
+            } else if (imageElement) {
+                 // 이미지가 없을 경우 숨김
+                imageElement.style.display = 'none';
+            }
+
+
+            // 모달 표시 (hidden 클래스 제거)
+            if (modal) {
+                modal.classList.remove('hidden');
+                // 애니메이션 효과를 위해 잠시 후 opacity/scale 클래스 제거
+                setTimeout(() => {
+                    content.classList.remove('opacity-0', 'scale-95');
+                }, 10);
+            }
+        }
+
+        /**
+         * 모달을 닫습니다.
+         */
+        function closeModal() {
+            const modal = document.getElementById('event-modal');
+            const content = document.getElementById('modal-content-container');
+
+            if (modal) {
+                // 애니메이션 효과 (숨김)
+                content.classList.add('opacity-0', 'scale-95');
+                // 애니메이션이 끝난 후 hidden 클래스 추가 (약 300ms 후)
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+    </script>
+</body>
+</html>
